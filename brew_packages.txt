@@ -1,0 +1,19 @@
+# Homebrew formulae to install under /opt/homebrew by brewadmin.
+#
+# Format:
+#   - One formula name (or user/tap/formula) per line.
+#   - Blank lines and lines starting with '#' are ignored.
+#
+# Note on GUI casks:
+#   brewadmin is a non-admin UNIX account and cannot write to root-owned
+#   /Applications. Keep this list to CLI formulae unless you separately
+#   manage cask permissions or install GUI apps as a Mac admin.
+#
+# Examples (uncomment to install):
+# bash
+# coreutils
+# git
+# jq
+# ripgrep
+# tmux
+# wget
