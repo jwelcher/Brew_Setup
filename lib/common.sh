@@ -61,10 +61,10 @@ read_packages() {
 tighten_readonly_permissions() {
     local prefix="$1"
     if is_dry_run; then
-        run find "$prefix" -not -type l -perm /022 -exec chmod go-w '{}' +
+        run find "$prefix" -not -type l -perm +022 -exec chmod go-w '{}' +
         return 0
     fi
     if [[ -d "$prefix" ]]; then
-        find "$prefix" -not -type l -perm /022 -exec chmod go-w '{}' +
+        find "$prefix" -not -type l -perm +022 -exec chmod go-w '{}' +
     fi
 }
