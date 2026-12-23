@@ -10,10 +10,64 @@
 #   manage cask permissions or install GUI apps as a Mac admin.
 #
 # Examples (uncomment to install):
-# bash
-# coreutils
-# git
-# jq
-# ripgrep
-# tmux
-# wget
+afflib
+autoconf
+automake
+bash
+cmake
+coreutils
+cpanminus
+curl
+dcmtk
+ffmpeg
+gawk
+gh
+git
+gnu-sed
+gnupg
+go
+graphviz
+grep
+grepcidr
+imagemagick
+ispell
+jq
+json-c
+leveldb
+libewf
+liblo
+libmagic
+libuv
+libyaml
+nasm
+netcat
+nmap
+node
+opencode
+opensc
+ossp-uuid
+p7zip
+perl
+pipx
+pkgconf
+postgresql
+procmail
+python3
+rclone
+rcs
+ripgrep
+ripgrep-all
+rsync
+rust
+screen
+sleuthkit
+sqlite
+tesseract
+tmux
+ugrep
+w3m
+watch
+wget
+ykman
+zeek
+zeromq

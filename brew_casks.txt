@@ -8,7 +8,8 @@
 #   sudo ./setup.sh casks
 #
 # Examples (uncomment to install):
-# emacs
-# firefox
-# iterm2
-# wireshark
+emacs
+firefox
+google-chrome
+iterm2
+wireshark
