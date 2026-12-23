@@ -32,6 +32,9 @@ export PATH="$BREW_PREFIX/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 LOG_FILE="$BREW_HOME/logs/maintain.log"
 mkdir -p "$BREW_HOME/logs" "$BREW_HOME/cache" "$BREW_HOME/tmp"
+if [[ "${DRY_RUN:-0}" != "1" ]]; then
+    cd "$BREW_HOME"
+fi
 
 # Rotate log if it exceeds LOG_MAX_BYTES.
 if [[ -f "$LOG_FILE" ]]; then

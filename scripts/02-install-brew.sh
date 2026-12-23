@@ -29,8 +29,9 @@ umask 022
 if ! is_dry_run; then
     current_user="$(id -un)"
     if [[ "$current_user" != "$BREW_USER" ]]; then
-        die "Run this script as '$BREW_USER' (e.g., sudo -u $BREW_USER /bin/bash $BREW_HOME/bin/02-install-brew.sh)."
+        die "Run this script as '$BREW_USER' (e.g., cd $BREW_HOME && sudo -u $BREW_USER -H /bin/bash $BREW_HOME/bin/02-install-brew.sh)."
     fi
+    cd "$BREW_HOME"
 fi
 
 export HOME="$BREW_HOME"
@@ -84,7 +85,7 @@ else
     log "Checking ${#packages[@]} package(s) from $PACKAGES_FILE..."
     export HOMEBREW_NO_AUTO_UPDATE=1
     for pkg in "${packages[@]}"; do
-        if [[ -x "$BREW_PREFIX/bin/brew" ]] && "$BREW_PREFIX/bin/brew" list --formula --versions "$pkg" >/dev/null 2>&1; then
+        if ! is_dry_run && [[ -x "$BREW_PREFIX/bin/brew" ]] && "$BREW_PREFIX/bin/brew" list --formula --versions "$pkg" >/dev/null 2>&1; then
             log "Already installed: $pkg"
             continue
         fi

@@ -85,9 +85,12 @@ for step in "${STEPS[@]}"; do
             if is_dry_run; then
                 "$REPO_DIR/scripts/02-install-brew.sh"
             else
-                # Run the copy installed under /var/brewadmin/bin so brewadmin
-                # never needs read access to the admin's home directory.
-                sudo -u "$BREW_USER" -H /bin/bash "$BREW_HOME/bin/02-install-brew.sh"
+                # Change to $BREW_HOME before switching users so brewadmin's
+                # shell does not inherit an unreadable admin directory as $PWD.
+                (
+                    cd "$BREW_HOME"
+                    sudo -u "$BREW_USER" -H /bin/bash "$BREW_HOME/bin/02-install-brew.sh"
+                )
             fi
             ;;
         cron)
