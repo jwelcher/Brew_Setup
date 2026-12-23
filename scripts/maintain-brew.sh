@@ -25,6 +25,9 @@ export HOMEBREW_CACHE="$BREW_HOME/cache"
 export HOMEBREW_LOGS="$BREW_HOME/logs"
 export HOMEBREW_TEMP="$BREW_HOME/tmp"
 export HOMEBREW_NO_ANALYTICS=1
+if [[ "${BUILD_FROM_SOURCE:-0}" == "1" ]]; then
+    export HOMEBREW_BUILD_FROM_SOURCE=1
+fi
 export PATH="$BREW_PREFIX/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 LOG_FILE="$BREW_HOME/logs/maintain.log"

@@ -34,9 +34,10 @@ All other tools (`bash`, `dscl`, `dseditgroup`, `crontab`, `awk`, `find`, `insta
 
 ## Files
 
-- `setup.sh` — Orchestrator run with `sudo`. Runs `init`, `install`, and `cron` (or a subset passed as arguments, e.g., `sudo ./setup.sh init install`).
-- `config.env` — User/group/path settings, cron schedule (default `17 3 * * *`), and maintenance toggles.
-- `brew_packages.txt` — Editable list of Homebrew formulae (comments with `#` and blank lines ignored).
+- `setup.sh` — Orchestrator run with `sudo`. Runs `init`, `install`, `cron` (and `casks` if `brew_casks.txt` has entries), or any explicit subset of steps (`init`, `install`, `cron`, `casks`, `nuke`).
+- `config.env` — User/group/path settings, `BUILD_FROM_SOURCE=1`, cron schedule (default `17 3 * * *`), and maintenance toggles.
+- `brew_packages.txt` — Editable list of Homebrew CLI formulae (comments with `#` and blank lines ignored). Use unversioned names (e.g., `python3`, `postgresql`) for Homebrew's current default stable version, or `@version` (e.g., `postgresql@16`) only when you want to pin a specific release series.
+- `brew_casks.txt` — Editable list of Homebrew GUI casks installed into `/Applications` by a Mac Admin (`sudo ./setup.sh casks`).
 - `lib/common.sh` — Shared logging, dry-run, package parsing, and permission helpers.
 - `scripts/01-init-brewadmin.sh` — Run as root:
   - Creates a dedicated `brewadmin` group and hidden non-admin user (`UID`/`GID` in `400–499`, `UserShell /usr/bin/false`, `Password *`, `IsHidden 1`, `NFSHomeDirectory /var/brewadmin`).
@@ -45,19 +46,35 @@ All other tools (`bash`, `dscl`, `dseditgroup`, `crontab`, `awk`, `find`, `insta
 - `scripts/02-install-brew.sh` — Run as `brewadmin`:
   - Initializes the Homebrew git repository directly in `/opt/homebrew` (no `sudo` required).
   - Checks out the latest stable tag and runs `brew update --force --quiet`.
+  - Exports `HOMEBREW_BUILD_FROM_SOURCE=1` when `BUILD_FROM_SOURCE=1` is set in `config.env`.
   - Installs any missing formulae from `brew_packages.txt`.
   - Enforces `go-w` across `/opt/homebrew` (excluding symlinks).
 - `scripts/03-install-cron.sh` — Run as root:
   - Installs a marker-delimited cron block (`# BEGIN Brew_Setup` / `# END Brew_Setup`) into `brewadmin`'s crontab with explicit `SHELL=/bin/bash`, `PATH`, and `HOME=/var/brewadmin` so it works cleanly with `UserShell /usr/bin/false`.
-- `scripts/maintain-brew.sh` — Installed to `/var/brewadmin/bin/maintain-brew.sh`. Runs daily via cron, logs to `/var/brewadmin/logs/maintain.log` (rotates at 5 MiB), runs `brew update`, optionally syncs `brew_packages.txt` / upgrades / cleans cache per `config.env`, and re-checks `go-w` permissions.
+- `scripts/04-install-casks.sh` — Run by a Mac Admin via `sudo ./setup.sh casks`:
+  - Temporarily transfers `/opt/homebrew` ownership to `$SUDO_USER`, installs any missing casks from `brew_casks.txt` into `/Applications`, and restores `brewadmin:brewadmin` + `go-w` permissions on exit (via `trap`).
+- `scripts/nuke-brew.sh` — Run via `sudo ./setup.sh nuke` (asks for `YES`, or pass `--yes`):
+  - Removes an existing `/opt/homebrew`, `/var/brewadmin`, `brewadmin` user/group/crontab, and Homebrew caches so you can start cleanly.
+- `scripts/maintain-brew.sh` — Installed to `/var/brewadmin/bin/maintain-brew.sh`. Runs daily via cron, logs to `/var/brewadmin/logs/maintain.log` (rotates at 5 MiB), runs `brew update`, optionally syncs `brew_packages.txt` / upgrades (honoring `BUILD_FROM_SOURCE=1`) / cleans cache per `config.env`, and re-checks `go-w` permissions.
 
 ## Adding Packages Later
 
-1. Add formulae to `brew_packages.txt`.
-2. Sync and install them as `brewadmin`:
+1. Add formulae to `brew_packages.txt` (or GUI casks to `brew_casks.txt`).
+2. Sync and install them:
    ```sh
-   sudo ./setup.sh init install
+   sudo ./setup.sh init install   # CLI formulae as brewadmin
+   sudo ./setup.sh casks          # GUI casks into /Applications as Mac Admin
    ```
+
+## Replacing an Existing Homebrew Install
+
+If the Mac already has Homebrew installed under `/opt/homebrew` by another user, preview and run `nuke` first:
+
+```sh
+./setup.sh --dry-run nuke
+sudo ./setup.sh nuke
+sudo ./setup.sh
+```
 
 ## Notes for Regular Users
 

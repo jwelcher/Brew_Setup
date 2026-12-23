@@ -6,6 +6,7 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export REPO_DIR
 export DRY_RUN="${DRY_RUN:-0}"
+export ASSUME_YES="${ASSUME_YES:-0}"
 
 # shellcheck source=config.env
 source "$REPO_DIR/config.env"
@@ -22,12 +23,15 @@ a daily maintenance cron job as brewadmin.
 
 Options:
   -n, --dry-run   Print commands that would run without making changes.
+  -y, --yes       Skip confirmation prompt for the 'nuke' step.
   -h, --help      Show this help message.
 
-Steps (default: all three in order):
+Steps (default: init install cron, plus casks if brew_casks.txt is non-empty):
   init            Create brewadmin user/group, /opt/homebrew, and /var/brewadmin.
   install         Run Homebrew bootstrap & brew_packages.txt install as brewadmin.
   cron            Install/update daily maintenance cron job as brewadmin.
+  casks           Install GUI casks from brew_casks.txt as the invoking Mac Admin.
+  nuke            Remove existing /opt/homebrew, brewadmin, and /var/brewadmin.
 EOF
 }
 
@@ -38,11 +42,15 @@ while [[ $# -gt 0 ]]; do
             export DRY_RUN=1
             shift
             ;;
+        -y|--yes)
+            export ASSUME_YES=1
+            shift
+            ;;
         -h|--help)
             usage
             exit 0
             ;;
-        init|install|cron)
+        init|install|cron|casks|nuke)
             STEPS+=("$1")
             shift
             ;;
@@ -60,6 +68,9 @@ fi
 
 if [[ ${#STEPS[@]} -eq 0 ]]; then
     STEPS=(init install cron)
+    if [[ -n "$(read_packages "$REPO_DIR/brew_casks.txt")" ]]; then
+        STEPS+=(casks)
+    fi
 fi
 
 require_root
@@ -81,6 +92,12 @@ for step in "${STEPS[@]}"; do
             ;;
         cron)
             "$REPO_DIR/scripts/03-install-cron.sh"
+            ;;
+        casks)
+            "$REPO_DIR/scripts/04-install-casks.sh"
+            ;;
+        nuke)
+            "$REPO_DIR/scripts/nuke-brew.sh"
             ;;
     esac
 done
