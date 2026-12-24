@@ -52,7 +52,7 @@ All other tools (`bash`, `dscl`, `dseditgroup`, `crontab`, `awk`, `find`, `insta
 - `scripts/03-install-cron.sh` — Run as root:
   - Installs a marker-delimited cron block (`# BEGIN Brew_Setup` / `# END Brew_Setup`) into `brewadmin`'s crontab with explicit `SHELL=/bin/bash`, `PATH`, and `HOME=/var/brewadmin` so it works cleanly with `UserShell /usr/bin/false`.
 - `scripts/04-install-casks.sh` — Run by a Mac Admin via `sudo ./setup.sh casks`:
-  - Temporarily transfers `/opt/homebrew` ownership to `$SUDO_USER`, installs any missing casks from `brew_casks.txt` into `/Applications`, and restores `brewadmin:brewadmin` + `go-w` permissions on exit (via `trap`).
+  - Temporarily transfers `/opt/homebrew` ownership to `$SUDO_USER`, skips any cask already installed via Homebrew or already present in `/Applications` (checked via `brew info --cask --json=v2` before downloading), installs the remaining casks from `brew_casks.txt` (continuing past any single failure), and restores `brewadmin:brewadmin` + `go-w` permissions on exit (via `trap`).
 - `scripts/nuke-brew.sh` — Run via `sudo ./setup.sh nuke` (asks for `YES`, or pass `--yes`):
   - Removes an existing `/opt/homebrew`, `/var/brewadmin`, `brewadmin` user/group/crontab, and Homebrew caches so you can start cleanly.
 - `scripts/maintain-brew.sh` — Installed to `/var/brewadmin/bin/maintain-brew.sh`. Runs daily via cron, logs to `/var/brewadmin/logs/maintain.log` (rotates at 5 MiB), runs `brew update`, optionally syncs `brew_packages.txt` / upgrades (honoring `BUILD_FROM_SOURCE=1`) / cleans cache per `config.env`, and re-checks `go-w` permissions.
